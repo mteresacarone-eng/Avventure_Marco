@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Avventure di Marco durante l'Alluvione</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #E0F6FF 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .story-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            position: relative;
+        }
+
+        .audio-controls {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .audio-button {
+            background: rgba(255,255,255,0.3);
+            border: 2px solid white;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .audio-button:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .audio-button.active {
+            background: rgba(255,255,255,0.8);
+            color: #333;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header h1::before {
+            content: '🏠';
+            margin-right: 15px;
+            font-size: 0.8em;
+        }
+
+        .header h1::after {
+            content: '💧';
+            margin-left: 15px;
+            font-size: 0.8em;
+        }
+
+        .header p {
+            font-size: 2em;
+            font-weight: bold;
+            background: rgba(255,255,255,0.3);
+            padding: 15px 25px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 15px;
+            border: 2px solid rgba(255,255,255,0.4);
+        }
+
+        .story-flow {
+            padding: 30px;
+        }
+
+        .vignette {
+            display: none;
+            margin-bottom: 30px;
+        }
+
+        .vignette.visible {
+            display: block;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chapter-box {
+            background: linear-gradient(135deg, #FFFACD 0%, #FFF8DC 100%);
+            border: 3px solid #FFD700;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .chapter-title {
+            font-size: 2.2em;
+            color: #2C3E50;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .scene-text-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 30px;
+            margin: 25px 0;
+        }
+
+        .scene {
+            width: 320px;
+            height: 240px;
+            border: 4px solid #2C3E50;
+            border-radius: 15px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #90EE90 100%);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* Casa identica al PDF */
+        .house {
+            width: 140px;
+            height: 90px;
+            background: #CD853F;
+            position: absolute;
+            bottom: 45px;
+            left: 90px;
+            border-radius: 8px;
+        }
+
+        .roof {
+            width: 160px;
+            height: 0;
+            border-left: 80px solid transparent;
+            border-right: 80px solid transparent;
+            border-bottom: 50px solid #DC143C;
+            position: absolute;
+            top: -50px;
+            left: -10px;
+        }
+
+        .door {
+            width: 30px;
+            height: 50px;
+            background: #8B4513;
+            position: absolute;
+            bottom: 0;
+            left: 55px;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .door-knob {
+            width: 8px;
+            height: 8px;
+            background: #FFD700;
+            border-radius: 50%;
+            position: absolute;
+            top: 25px;
+            right: 5px;
+        }
+
+        .window {
+            width: 25px;
+            height: 25px;
+            background: #87CEEB;
+            border: 2px solid #654321;
+            position: absolute;
+            top: 30px;
+            border-radius: 50%;
+        }
+
+        .window.left { left: 25px; }
+        .window.right { right: 25px; }
+
+        .window::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 2px;
+            height: 100%;
+            background: #654321;
+        }
+
+        .window::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 2px;
+            background: #654321;
+        }
+
+        /* Marco identico al PDF */
+        .marco {
+            width: 25px;
+            height: 50px;
+            position: absolute;
+            bottom: 65px;
+            right: 45px;
+        }
+
+        .marco-head {
+            width: 25px;
+            height: 25px;
+            background: #FDBCB4;
+            border-radius: 50%;
+            position: relative;
+            margin-bottom: 2px;
+        }
+
+        .marco-face {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            font-size: 10px;
+        }
+
+        .marco-body {
+            width: 25px;
+            height: 23px;
+            background: #FF4444;
+            border-radius: 5px;
+        }
+
+        /* Pioggia animata */
+        .rain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .raindrop {
+            position: absolute;
+            width: 2px;
+            height: 12px;
+            background: #4682B4;
+            border-radius: 1px;
+            animation: fall 1.2s linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(250px);
+            }
+        }
+
+        .puddle {
+            width: 70px;
+            height: 10px;
+            background: #4682B4;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 35px;
+            left: 125px;
+            animation: ripple 2s ease-in-out infinite;
+        }
+
+        @keyframes ripple {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.3); opacity: 0.6; }
+        }
+
+        .story-text {
+            flex: 1;
+            font-size: 1.2em;
+            line-height: 1.7;
+            color: #2C3E50;
+        }
+
+        .continue-button {
+            background: linear-gradient(45deg, #4A90E2, #357ABD);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 25px auto;
+            display: block;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .continue-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.3);
+        }
+
+        .choice-instruction {
+            font-size: 1.2em;
+            color: #2C3E50;
+            margin: 25px 0;
+            background: #F8F9FA;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #4A90E2;
+            line-height: 1.6;
+        }
+
+        .choices-container {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin: 30px 0;
+            align-items: center;
+        }
+
+        .choice {
+            background: white;
+            border: 3px solid #DDD;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 200px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .choice:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .choice-icon {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            color: white;
+            font-weight: bold;
+            background: #4A90E2;
+        }
+
+        .choice-text {
+            font-size: 1.1em;
+            color: #2C3E50;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .vs-text {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #E74C3C;
+        }
+
+        .result-section {
+            display: none;
+            margin: 25px 0;
+        }
+
+        .result-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 30px;
+            margin: 25px 0;
+        }
+
+        .result-scene {
+            width: 320px;
+            height: 240px;
+            border: 4px solid #2C3E50;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .result-scene.basement {
+            background: linear-gradient(to bottom, #2C3E50 0%, #34495E 100%);
+        }
+
+        .result-scene.upstairs {
+            background: linear-gradient(to bottom, #87CEEB 0%, #90EE90 100%);
+        }
+
+        .result-marco {
+            width: 25px;
+            height: 50px;
+            position: absolute;
+        }
+
+        .result-marco.basement {
+            bottom: 80px;
+            left: 147px;
+        }
+
+        .result-marco.upstairs {
+            top: 40px;
+            left: 147px;
+        }
+
+        .result-marco-head {
+            width: 25px;
+            height: 25px;
+            background: #FDBCB4;
+            border-radius: 50%;
+            position: relative;
+            margin-bottom: 2px;
+        }
+
+        .result-marco-face.sad {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            font-size: 10px;
+        }
+
+        .result-marco-face.happy {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            font-size: 10px;
+        }
+
+        .result-marco-body {
+            width: 25px;
+            height: 23px;
+            background: #FF4444;
+            border-radius: 5px;
+        }
+
+        .basement-water {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(to top, #1E90FF 0%, #87CEEB 80%, transparent 100%);
+            opacity: 0.9;
+            animation: waterWave 2s ease-in-out infinite;
+        }
+
+        @keyframes waterWave {
+            0%, 100% { height: 80px; }
+            50% { height: 85px; }
+        }
+
+        .stairs {
+            position: absolute;
+            bottom: 20px;
+            right: 30px;
+            width: 40px;
+            height: 120px;
+        }
+
+        .step {
+            width: 100%;
+            height: 12px;
+            background: linear-gradient(145deg, #8B4513 0%, #654321 100%);
+            margin-bottom: 3px;
+            border-radius: 2px;
+            border: 1px solid #4A4A4A;
+        }
+
+        .water-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(to top, #1E90FF 0%, #87CEEB 80%, transparent 100%);
+            opacity: 0.8;
+            animation: waterWave 2s ease-in-out infinite;
+        }
+
+        .result-text {
+            flex: 1;
+            font-size: 1.2em;
+            line-height: 1.7;
+            color: #2C3E50;
+            padding: 20px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .result-text.basement {
+            background: #FFEBEE;
+            color: #D32F2F;
+            border: 3px solid #D32F2F;
+        }
+
+        .result-text.upstairs {
+            background: #E8F5E8;
+            color: #2E7D32;
+            border: 3px solid #2E7D32;
+        }
+
+        .learning-section {
+            text-align: center;
+            background: linear-gradient(45deg, #FFA726, #FF7043);
+            color: white;
+            padding: 35px;
+            border-radius: 20px;
+            margin: 25px 0;
+        }
+
+        .learning-icons {
+            font-size: 3.5em;
+            margin: 25px 0;
+        }
+
+        .final-comparison {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .final-option {
+            width: 180px;
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid;
+            text-align: center;
+        }
+
+        .final-option.wrong {
+            border-color: #E74C3C;
+            background: #FFEBEE;
+        }
+
+        .final-option.right {
+            border-color: #27AE60;
+            background: #E8F5E8;
+        }
+
+        .final-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            color: white;
+            font-weight: bold;
+        }
+
+        .final-icon.wrong {
+            background: #E74C3C;
+        }
+
+        .final-icon.right {
+            background: #27AE60;
+        }
+
+        .vs-final {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #E74C3C;
+        }
+
+        .final-text {
+            font-size: 1.2em;
+            color: #2C3E50;
+            line-height: 1.7;
+            max-width: 600px;
+            margin: 25px auto;
+            padding: 25px;
+            background: #F8F9FA;
+            border-radius: 15px;
+            border-left: 5px solid #27AE60;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .scene { width: 280px; height: 200px; }
+            .choices-container { flex-direction: column; gap: 25px; }
+            .final-comparison { flex-direction: column; gap: 25px; }
+            .scene-text-container { flex-direction: column; text-align: center; }
+            .audio-controls { 
+                position: static; 
+                justify-content: center; 
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="artifacts-component-root-html" class="story-container">
+        <div class="header">
+            <div class="audio-controls">
+                <button class="audio-button" id="musicToggle">🎵 Musica</button>
+                <button class="audio-button" id="soundToggle">🔊 Suoni</button>
+            </div>
+            <h1>Le Avventure di Marco durante l'Alluvione</h1>
+            <p>...In casa</p>
+        </div>
+
+        <div class="story-flow">
+            <!-- Vignetta 1: Capitolo 1 -->
+            <div class="vignette visible" id="vignette1">
+                <div class="chapter-box">
+                    <h2 class="chapter-title">CAPITOLO 1: Inizia a Piovere!</h2>
+                    
+                    <div class="scene-text-container">
+                        <div class="scene">
+                            <div class="house">
+                                <div class="roof"></div>
+                                <div class="door">
+                                    <div class="door-knob"></div>
+                                </div>
+                                <div class="window left"></div>
+                                <div class="window right"></div>
+                            </div>
+                            
+                            <div class="marco">
+                                <div class="marco-head">
+                                    <div class="marco-face">😊</div>
+                                </div>
+                                <div class="marco-body"></div>
+                            </div>
+                            
+                            <div class="rain" id="rainContainer"></div>
+                            <div class="puddle"></div>
+                        </div>
+                        
+                        <div class="story-text">
+                            <strong>Marco sta giocando in casa.</strong> Improvvisamente inizia a piovere tantissimo e l'acqua comincia a filtrare sotto la porta. "Oh no!" – esclama Marco - "Si allargherà tutto!". <strong>Marco deve decidere cosa fare per mettersi al sicuro. Lo aiuteresti?</strong>
+                        </div>
+                    </div>
+                    
+                    <button class="continue-button" onclick="showVignette(2)">
+                        Aiuta Marco! →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vignetta 2: Capitolo 2 -->
+            <div class="vignette" id="vignette2">
+                <div class="chapter-box">
+                    <h2 class="chapter-title">CAPITOLO 2: Marco deve scegliere!</h2>
+                    
+                    <div class="choice-instruction">
+                        <strong>Aiuta Marco a fare la scelta giusta!</strong> Il nostro amico è un po' spaventato, ma vuole comportarsi correttamente, per mettersi al sicuro. <strong>Clicca su una delle due scelte e vedi cosa succede. Quale sarà la decisione da prendere?</strong>
+                    </div>
+                    
+                    <div class="choices-container">
+                        <div class="choice basement" onclick="showChoice('basement')">
+                            <div class="choice-icon">⬇</div>
+                            <div class="choice-text">Correre<br>giù<br>in cantina!</div>
+                        </div>
+                        
+                        <div class="vs-text">OPPURE</div>
+                        
+                        <div class="choice upstairs" onclick="showChoice('upstairs')">
+                            <div class="choice-icon">⬆</div>
+                            <div class="choice-text">Salire<br>veloce<br>al piano<br>superiore!</div>
+                        </div>
+                    </div>
+
+                    <div class="result-section basement" id="resultBasement">
+                        <div class="result-container">
+                            <div class="result-scene basement">
+                                <div class="result-marco basement">
+                                    <div class="result-marco-head">
+                                        <div class="result-marco-face sad">☹️</div>
+                                    </div>
+                                    <div class="result-marco-body"></div>
+                                </div>
+                                <div class="basement-water"></div>
+                            </div>
+                            
+                            <div class="result-text basement">
+                                <strong>🚨 Oh no!</strong> La cantina si sta riempiendo velocemente d'acqua e Marco non riesce più ad uscire... <strong>Aiuto!</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-section upstairs" id="resultUpstairs">
+                        <div class="result-container">
+                            <div class="result-scene upstairs">
+                                <div class="result-marco upstairs">
+                                    <div class="result-marco-head">
+                                        <div class="result-marco-face happy">😊</div>
+                                    </div>
+                                    <div class="result-marco-body"></div>
+                                </div>
+                                <div class="stairs">
+                                    <div class="step"></div>
+                                    <div class="step"></div>
+                                    <div class="step"></div>
+                                    <div class="step"></div>
+                                    <div class="step"></div>
+                                    <div class="step"></div>
+                                    <div class="step"></div>
+                                    <div class="step"></div>
+                                </div>
+                                <div class="water-bottom"></div>
+                            </div>
+                            
+                            <div class="result-text upstairs">
+                                <strong>✅ Meno Male!</strong> Marco è riuscito a salire al piano superiore appena in tempo, dall'alto della scala sorride per essere riuscito a fare la scelta giusta.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="continue-button" id="continueToLearning" onclick="showVignette(3)" style="display: none;">
+                        Continua la storia! →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vignetta 3: Slide intermedia -->
+            <div class="vignette" id="vignette3">
+                <div class="learning-section">
+                    <h2 class="chapter-title" style="color: white;">Cosa ha imparato Marco?</h2>
+                    <div class="learning-icons">🤔💡</div>
+                    <div class="story-text" style="color: white; background: rgba(255,255,255,0.2); padding: 25px; border-radius: 15px; font-size: 1.4em;">
+                        Marco ha vissuto un'avventura importante e ora sa qualcosa di molto utile per la sua sicurezza.
+                    </div>
+                    <button class="continue-button" onclick="showVignette(4)">
+                        Clicca per scoprirlo! 🎯
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vignetta 4: Slide finale -->
+            <div class="vignette" id="vignette4">
+                <div class="chapter-box">
+                    <h2 class="chapter-title">CAPITOLO 3: Fare la scelta giusta!</h2>
+                    
+                    <div class="final-comparison">
+                        <div class="final-option wrong">
+                            <div class="final-icon wrong">✕</div>
+                            <div style="font-weight: bold; color: #E74C3C;">Correre<br>giù<br>in cantina</div>
+                        </div>
+                        
+                        <div class="vs-final">VS</div>
+                        
+                        <div class="final-option right">
+                            <div class="final-icon right">👍</div>
+                            <div style="font-weight: bold; color: #27AE60;">Salire<br>veloce<br>al piano<br>superiore</div>
+                        </div>
+                    </div>
+                    
+                    <div class="final-text">
+                        <strong>Marco ha imparato una lezione importantissima!</strong> Ricorda, l'acqua scorre sempre verso il basso! Per questo, quando c'è un'alluvione <strong>il comportamento corretto è sempre salire verso l'alto.</strong>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 35px; font-size: 1.5em; color: #27AE60; font-weight: bold;">
+                        🎉 Fine del Primo Episodio 🎉
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variabili globali per l'audio
+        let audioContext;
+        let backgroundMusic = null;
+        let melodySynth = null; // Aggiungiamo riferimento globale al synth
+        let rainSound = null;
+        let choicesMade = new Set();
+        let musicEnabled = true;
+        let soundEnabled = true;
+
+        // Inizializzazione dell'audio
+        async function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                await Tone.start();
+                Tone.context = audioContext;
+                
+                // IMPORTANTISSIMO: Imposta il volume master
+                Tone.Destination.volume.value = 0;
+                console.log("🔊 Volume master impostato a:", Tone.Destination.volume.value);
+                
+                // CRUCIALE: Avvia il Transport!
+                Tone.Transport.start();
+                console.log("🚀 Transport AVVIATO:", Tone.Transport.state);
+                
+                await createBackgroundMusic();
+                createRainSound();
+                
+                console.log("🎵 Audio context inizializzato:", audioContext.state);
+            }
+        }
+
+        // Creazione della musica di sottofondo
+        async function createBackgroundMusic() {
+            // Creiamo il synth GLOBALE per poterlo riutilizzare
+            melodySynth = new Tone.Synth({
+                oscillator: { type: "sine" },
+                envelope: { attack: 0.1, decay: 0.3, sustain: 0.5, release: 0.8 }
+            }).toDestination();
+            melodySynth.volume.value = -20; // Volume ancora più basso
+            
+            const melody = ["C4", "E4", "G4", "C5", "G4", "E4", "F4", "D4"];
+            
+            // Usiamo Pattern invece di Loop - è più affidabile
+            backgroundMusic = new Tone.Pattern((time, note) => {
+                melodySynth.triggerAttackRelease(note, "8n", time); // Note più brevi per ritmo più veloce
+                console.log(`🎵 Pattern suona: ${note} al tempo ${time.toFixed(2)}`);
+            }, melody, "up");
+            
+            // Impostiamo l'interval del pattern - più veloce
+            backgroundMusic.interval = "4n"; // Ritmo più sostenuto
+            
+            console.log("🎼 Pattern musicale creato - ritmo accelerato, volume ridotto");
+            
+            // Test immediato del synth
+            setTimeout(() => {
+                melodySynth.triggerAttackRelease("C5", "2n");
+                console.log("🔊 Test suono synth C5 eseguito!");
+                
+                // Avvia il pattern subito dopo il test
+                setTimeout(() => {
+                    console.log("🎵 Avvio del Pattern con Transport già running...");
+                    backgroundMusic.start(0);
+                    console.log("🎵 Pattern avviato, stato:", backgroundMusic.state);
+                }, 500);
+            }, 1000);
+        }
+
+        // Creazione del suono della pioggia
+        function createRainSound() {
+            const noise = new Tone.Noise("pink").toDestination();
+            const filter = new Tone.Filter(800, "lowpass").toDestination();
+            noise.connect(filter);
+            noise.volume.value = -30; // Volume molto più basso per la pioggia
+            
+            rainSound = noise;
+            console.log("🌧️ Suono pioggia creato con volume ridotto");
+        }
+
+        // Suono per scelta corretta - Tromba allegra vittoriosa
+        function playCorrectSound() {
+            if (!soundEnabled) return;
+            
+            // Tromba allegra con riverbero
+            const synth = new Tone.Synth({
+                oscillator: { type: "sawtooth" },
+                envelope: { attack: 0.01, decay: 0.2, sustain: 0.3, release: 0.5 }
+            }).toDestination();
+            synth.volume.value = -5;
+            
+            // Fanfara di vittoria
+            const fanfare = [
+                { note: "C5", time: 0 },
+                { note: "E5", time: 0.15 },
+                { note: "G5", time: 0.3 },
+                { note: "C6", time: 0.45 },
+                { note: "G5", time: 0.6 },
+                { note: "C6", time: 0.8 }
+            ];
+            
+            fanfare.forEach(({ note, time }) => {
+                synth.triggerAttackRelease(note, "8n", `+${time}`);
+            });
+        }
+
+        // Suono per scelta sbagliata - Buzzer d'allarme incisivo
+        function playIncorrectSound() {
+            if (!soundEnabled) return;
+            
+            // Buzzer/allarme simile al video
+            const synth = new Tone.Synth({
+                oscillator: { type: "square" },
+                envelope: { attack: 0.01, decay: 0.1, sustain: 0.8, release: 0.1 }
+            }).toDestination();
+            synth.volume.value = -3;
+            
+            // Sequenza di buzzer alternati (simile al "wrong answer" dei quiz show)
+            const buzzerPattern = [
+                { note: "Bb2", time: 0, duration: "8n" },
+                { note: "F2", time: 0.12, duration: "8n" },
+                { note: "Bb2", time: 0.24, duration: "8n" },
+                { note: "F2", time: 0.36, duration: "8n" },
+                { note: "Bb2", time: 0.48, duration: "4n" }
+            ];
+            
+            buzzerPattern.forEach(({ note, time, duration }) => {
+                synth.triggerAttackRelease(note, duration, `+${time}`);
+            });
+        }
+
+        // Suono di transizione tra capitoli
+        function playTransitionSound() {
+            if (!soundEnabled) return;
+            
+            const synth = new Tone.Synth().toDestination();
+            synth.volume.value = -18;
+            
+            synth.triggerAttackRelease("A4", "4n", "+0");
+            synth.triggerAttackRelease("C5", "4n", "+0.2");
+            synth.triggerAttackRelease("E5", "4n", "+0.4");
+        }
+
+        // Suono di click per i pulsanti
+        function playClickSound() {
+            if (!soundEnabled) return;
+            
+            const synth = new Tone.Synth().toDestination();
+            synth.volume.value = -20;
+            synth.triggerAttackRelease("C5", "32n");
+        }
+
+        // Toggle della musica
+        async function toggleMusic() {
+            if (!audioContext) {
+                await initAudio();
+            }
+            
+            musicEnabled = !musicEnabled;
+            const button = document.getElementById('musicToggle');
+            
+            if (musicEnabled) {
+                button.classList.add('active');
+                
+                if (backgroundMusic) {
+                    if (backgroundMusic.state === 'stopped') {
+                        backgroundMusic.start(0);
+                        console.log("🎼 Pattern riattivato manualmente");
+                    }
+                }
+                if (rainSound && rainSound.state === 'stopped') {
+                    rainSound.start();
+                    console.log("🌧️ Pioggia riattivata");
+                }
+            } else {
+                button.classList.remove('active');
+                if (backgroundMusic && backgroundMusic.state === 'started') {
+                    backgroundMusic.stop();
+                    console.log("🔇 Pattern fermato");
+                }
+                if (rainSound && rainSound.state === 'started') {
+                    rainSound.stop();
+                    console.log("🔇 Pioggia fermata");
+                }
+            }
+        }
+
+        // Toggle dei suoni
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const button = document.getElementById('soundToggle');
+            
+            if (soundEnabled) {
+                button.classList.add('active');
+            } else {
+                button.classList.remove('active');
+            }
+        }
+
+        // Inizializzazione dei controlli audio (SENZA suoni di click)
+        function setupAudioControls() {
+            const musicButton = document.getElementById('musicToggle');
+            const soundButton = document.getElementById('soundToggle');
+            
+            musicButton.classList.add('active');
+            soundButton.classList.add('active');
+            
+            musicButton.addEventListener('click', async () => {
+                await initAudio();
+                toggleMusic();
+                // Rimosso playClickSound() per evitare sovrapposizioni
+            });
+            
+            soundButton.addEventListener('click', async () => {
+                await initAudio();
+                toggleSound();
+                // Rimosso playClickSound() per evitare sovrapposizioni
+            });
+        }
+
+        // Creazione della pioggia visiva
+        function createRain() {
+            const rainContainer = document.getElementById('rainContainer');
+            for (let i = 0; i < 20; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'raindrop';
+                drop.style.left = Math.random() * 100 + '%';
+                drop.style.animationDelay = Math.random() * 1 + 's';
+                drop.style.animationDuration = (Math.random() * 0.5 + 1) + 's';
+                rainContainer.appendChild(drop);
+            }
+        }
+
+        // Mostra vignetta (SENZA suoni di transizione)
+        async function showVignette(number) {
+            await initAudio();
+            // Rimosso playTransitionSound() per evitare sovrapposizioni
+            
+            const allVignettes = document.querySelectorAll('.vignette');
+            allVignettes.forEach(v => {
+                v.classList.remove('visible');
+                v.style.display = 'none';
+            });
+            
+            const targetVignette = document.getElementById('vignette' + number);
+            if (targetVignette) {
+                targetVignette.style.display = 'block';
+                setTimeout(() => {
+                    targetVignette.classList.add('visible');
+                }, 100);
+                
+                targetVignette.scrollIntoView({ behavior: 'smooth' });
+                
+                // Se è l'ultima slide (vignette4), inizia il fade out dopo 3 secondi
+                if (number === 4) {
+                    setTimeout(() => {
+                        fadeOutAndStop();
+                    }, 3000);
+                }
+            }
+        }
+
+        // Funzione per fare il fade out e fermare la musica
+        function fadeOutAndStop() {
+            if (melodySynth && backgroundMusic) {
+                console.log("🎵 Iniziando fade out della melodia...");
+                
+                // Fade out graduale in 4 secondi
+                melodySynth.volume.rampTo(-40, 4);
+                
+                // Ferma completamente dopo 5 secondi
+                setTimeout(() => {
+                    if (backgroundMusic && backgroundMusic.state === 'started') {
+                        backgroundMusic.stop();
+                        console.log("🔇 Melodia fermata - Fine episodio");
+                    }
+                    
+                    // Ferma anche la pioggia per un finale pulito
+                    if (rainSound && rainSound.state === 'started') {
+                        rainSound.stop();
+                        console.log("🔇 Pioggia fermata - Fine episodio");
+                    }
+                }, 5000);
+            }
+        }
+
+        // Mostra scelta
+        async function showChoice(choice) {
+            await initAudio();
+            
+            document.getElementById('resultBasement').style.display = 'none';
+            document.getElementById('resultUpstairs').style.display = 'none';
+            
+            if (choice === 'basement') {
+                document.getElementById('resultBasement').style.display = 'block';
+                setTimeout(() => {
+                    playIncorrectSound();
+                    console.log("🚨 Riprodotto suono scelta SBAGLIATA (buzzer)");
+                }, 300);
+            } else if (choice === 'upstairs') {
+                document.getElementById('resultUpstairs').style.display = 'block';
+                setTimeout(() => {
+                    playCorrectSound();
+                    console.log("🎺 Riprodotta fanfara scelta CORRETTA");
+                }, 300);
+            }
+            
+            choicesMade.add(choice);
+            
+            if (choicesMade.size >= 2) {
+                document.getElementById('continueToLearning').style.display = 'block';
+            }
+        }
+
+        // Avvio automatico della musica al caricamento
+        window.onload = async function() {
+            createRain();
+            setupAudioControls();
+            
+            // Avvia l'audio dopo il primo click dell'utente
+            document.addEventListener('click', async function startAudio() {
+                try {
+                    console.log("👆 Click rilevato, inizializzazione audio...");
+                    
+                    await initAudio();
+                    
+                    // Piccola pausa per assicurarsi che tutto sia pronto
+                    setTimeout(async () => {
+                        // Avvia il suono della pioggia
+                        if (musicEnabled && rainSound) {
+                            rainSound.start();
+                            console.log("✅ Suono pioggia avviato");
+                        }
+                        
+                        // Il pattern si avvia automaticamente dalla sua creazione
+                        console.log("🎵 Pattern dovrebbe partire automaticamente...");
+                        
+                        // Controllo dettagliato dopo 3 secondi
+                        setTimeout(() => {
+                            console.log("🔍 CONTROLLO PATTERN:");
+                            console.log("   - Stato backgroundMusic:", backgroundMusic?.state);
+                            console.log("   - AudioContext:", Tone.context.state);
+                            console.log("   - Transport running:", Tone.Transport.state);
+                            
+                            // Se il pattern non è partito, forziamo l'avvio
+                            if (backgroundMusic && backgroundMusic.state === 'stopped') {
+                                console.log("⚠️ Pattern fermo, avvio manuale...");
+                                backgroundMusic.start(0);
+                            }
+                        }, 3000);
+                        
+                    }, 200);
+                    
+                } catch (error) {
+                    console.error("❌ Errore nell'inizializzazione audio:", error);
+                }
+                
+                document.removeEventListener('click', startAudio);
+            }, { once: true });
+        };
+    </script>
+</body>
+</html>

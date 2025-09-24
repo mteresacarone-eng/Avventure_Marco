@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Avventure di Marco - Attenti alla Frana!</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #E0F6FF 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .story-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            position: relative;
+        }
+
+        .audio-controls {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .audio-button {
+            background: rgba(255,255,255,0.3);
+            border: 2px solid white;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .audio-button:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .audio-button.active {
+            background: rgba(255,255,255,0.8);
+            color: #333;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header h1::before {
+            content: '🚶';
+            margin-right: 15px;
+            font-size: 0.8em;
+        }
+
+        .header h1::after {
+            content: '⛰️';
+            margin-left: 15px;
+            font-size: 0.8em;
+        }
+
+        .header p {
+            font-size: 2em;
+            font-weight: bold;
+            background: rgba(255,255,255,0.3);
+            padding: 15px 25px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 15px;
+            border: 2px solid rgba(255,255,255,0.4);
+        }
+
+        .story-flow {
+            padding: 30px;
+        }
+
+        .vignette {
+            display: none;
+            margin-bottom: 30px;
+        }
+
+        .vignette.visible {
+            display: block;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chapter-box {
+            background: linear-gradient(135deg, #FFFACD 0%, #FFF8DC 100%);
+            border: 3px solid #FFD700;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .chapter-title {
+            font-size: 2.2em;
+            color: #2C3E50;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .scene-text-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 30px;
+            margin: 25px 0;
+        }
+
+        .scene {
+            width: 320px;
+            height: 240px;
+            border: 4px solid #2C3E50;
+            border-radius: 15px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #90EE90 80%, #8B4513 100%);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* Collina */
+        .hill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(to bottom, #228B22 0%, #32CD32 50%, #8B4513 100%);
+            clip-path: polygon(0% 100%, 30% 60%, 60% 40%, 100% 80%, 100% 100%);
+        }
+
+        /* Pendio instabile */
+        .unstable-slope {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            width: 120px;
+            height: 100px;
+            background: linear-gradient(145deg, #8B7355 0%, #654321 100%);
+            transform: rotate(-25deg);
+            border-radius: 10px;
+        }
+
+        /* Crepe nel terreno */
+        .crack {
+            position: absolute;
+            background: #2F1B14;
+            border-radius: 1px;
+        }
+
+        .crack1 {
+            width: 3px;
+            height: 30px;
+            right: 60px;
+            top: 80px;
+            transform: rotate(20deg);
+        }
+
+        .crack2 {
+            width: 2px;
+            height: 20px;
+            right: 80px;
+            top: 100px;
+            transform: rotate(-10deg);
+        }
+
+        .crack3 {
+            width: 3px;
+            height: 25px;
+            right: 45px;
+            top: 110px;
+            transform: rotate(30deg);
+        }
+
+        /* Alberi sulla collina */
+        .tree {
+            position: absolute;
+        }
+
+        .tree-trunk {
+            width: 8px;
+            height: 25px;
+            background: #8B4513;
+            border-radius: 2px;
+        }
+
+        .tree-leaves {
+            width: 20px;
+            height: 20px;
+            background: #228B22;
+            border-radius: 50%;
+            position: absolute;
+            top: -15px;
+            left: -6px;
+        }
+
+        .tree1 { bottom: 120px; left: 50px; }
+        .tree2 { bottom: 140px; left: 120px; }
+        .tree3 { bottom: 110px; left: 180px; }
+
+        /* Marco e gli amici */
+        .children-hill {
+            position: absolute;
+            bottom: 80px;
+            left: 140px;
+        }
+
+        .child-hill {
+            width: 25px;
+            height: 50px;
+            position: absolute;
+        }
+
+        .child-head {
+            width: 25px;
+            height: 25px;
+            background: #FDBCB4;
+            border-radius: 50%;
+            position: relative;
+            margin-bottom: 2px;
+        }
+
+        .child-face {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            font-size: 10px;
+        }
+
+        .child-body {
+            width: 25px;
+            height: 23px;
+            border-radius: 5px;
+        }
+
+        .marco-hill {
+            left: 0px;
+        }
+
+        .marco-hill .child-body {
+            background: #FF4444;
+        }
+
+        .friend1-hill {
+            left: 30px;
+            top: 5px;
+        }
+
+        .friend1-hill .child-body {
+            background: #4169E1;
+        }
+
+        .friend2-hill {
+            left: -15px;
+            top: 10px;
+        }
+
+        .friend2-hill .child-body {
+            background: #32CD32;
+        }
+
+        .friend3-hill {
+            left: 45px;
+            top: -5px;
+        }
+
+        .friend3-hill .child-body {
+            background: #FFD700;
+        }
+
+        /* Detriti che cadono dalla frana */
+        .landslide-debris {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .debris {
+            position: absolute;
+            background: #8B7355;
+            border-radius: 50%;
+            animation: fallDebris 2.5s linear infinite;
+        }
+
+        @keyframes fallDebris {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(220px) rotate(360deg);
+                opacity: 0.3;
+            }
+        }
+
+        .debris1 { width: 12px; height: 12px; right: 80px; top: 40px; animation-delay: 0s; }
+        .debris2 { width: 8px; height: 8px; right: 100px; top: 50px; animation-delay: 0.4s; }
+        .debris3 { width: 10px; height: 10px; right: 60px; top: 60px; animation-delay: 0.8s; }
+        .debris4 { width: 14px; height: 14px; right: 90px; top: 30px; animation-delay: 1.2s; }
+        .debris5 { width: 9px; height: 9px; right: 70px; top: 70px; animation-delay: 1.6s; }
+
+        /* Linee di movimento del terreno */
+        .ground-shake {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: shake 1.5s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0px); }
+            25% { transform: translateX(2px); }
+            75% { transform: translateX(-2px); }
+        }
+
+        .story-text {
+            flex: 1;
+            font-size: 1.2em;
+            line-height: 1.7;
+            color: #2C3E50;
+        }
+
+        .continue-button {
+            background: linear-gradient(45deg, #4A90E2, #357ABD);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 25px auto;
+            display: block;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .continue-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.3);
+        }
+
+        .choice-instruction {
+            font-size: 1.2em;
+            color: #2C3E50;
+            margin: 25px 0;
+            background: #F8F9FA;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #4A90E2;
+            line-height: 1.6;
+        }
+
+        .choices-container {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin: 30px 0;
+            align-items: center;
+        }
+
+        .choice {
+            background: white;
+            border: 3px solid #DDD;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 200px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .choice:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .choice-icon {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            color: white;
+            font-weight: bold;
+            background: #4A90E2;
+        }
+
+        .choice-text {
+            font-size: 1.1em;
+            color: #2C3E50;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .vs-text {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #E74C3C;
+        }
+
+        .result-section {
+            display: none;
+            margin: 25px 0;
+        }
+
+        .result-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 30px;
+            margin: 25px 0;
+        }
+
+        .result-scene {
+            width: 320px;
+            height: 240px;
+            border: 4px solid #2C3E50;
+            border-radius: 15px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #90EE90 80%, #8B4513 100%);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* Frana attiva */
+        .active-landslide {
+            position: absolute;
+            top: 30px;
+            right: 0px;
+            width: 150px;
+            height: 140px;
+            background: linear-gradient(145deg, #8B7355 0%, #654321 100%);
+            transform: rotate(-25deg);
+            animation: slideDown 2s ease-in-out infinite;
+        }
+
+        @keyframes slideDown {
+            0%, 100% { transform: rotate(-25deg) translateY(0px); }
+            50% { transform: rotate(-25deg) translateY(10px); }
+        }
+
+        /* Marco nascosto dietro albero (pericolo) */
+        .marco-behind-tree {
+            position: absolute;
+            bottom: 110px;
+            left: 45px;
+            z-index: 5;
+        }
+
+        /* Marco che sale lateralmente (sicuro) */
+        .marco-climbing-safe {
+            position: absolute;
+            bottom: 140px;
+            left: 20px;
+        }
+
+        .climbing-children {
+            animation: climbingSafe 2s ease-in-out infinite;
+        }
+
+        @keyframes climbingSafe {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            50% { transform: translateY(-5px) translateX(-3px); }
+        }
+
+        /* Polvere e detriti intensi */
+        .heavy-debris {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .heavy-debris .debris {
+            animation-duration: 1.8s;
+        }
+
+        .result-text {
+            flex: 1;
+            font-size: 1.2em;
+            line-height: 1.7;
+            color: #2C3E50;
+        }
+
+        .result-text.danger {
+            background: #FFEBEE;
+            color: #D32F2F;
+            border: 3px solid #D32F2F;
+            padding: 20px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .result-text.safe {
+            background: #E8F5E8;
+            color: #2E7D32;
+            border: 3px solid #2E7D32;
+            padding: 20px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .learning-section {
+            text-align: center;
+            background: linear-gradient(45deg, #FFA726, #FF7043);
+            color: white;
+            padding: 35px;
+            border-radius: 20px;
+            margin: 25px 0;
+        }
+
+        .learning-icons {
+            font-size: 3.5em;
+            margin: 25px 0;
+        }
+
+        .final-comparison {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .final-option {
+            width: 180px;
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid;
+            text-align: center;
+        }
+
+        .final-option.wrong {
+            border-color: #E74C3C;
+            background: #FFEBEE;
+        }
+
+        .final-option.right {
+            border-color: #27AE60;
+            background: #E8F5E8;
+        }
+
+        .final-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            color: white;
+            font-weight: bold;
+        }
+
+        .final-icon.wrong {
+            background: #E74C3C;
+        }
+
+        .final-icon.right {
+            background: #27AE60;
+        }
+
+        .vs-final {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #E74C3C;
+        }
+
+        .final-text {
+            font-size: 1.2em;
+            color: #2C3E50;
+            line-height: 1.7;
+            max-width: 600px;
+            margin: 25px auto;
+            padding: 25px;
+            background: #F8F9FA;
+            border-radius: 15px;
+            border-left: 5px solid #27AE60;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .scene { width: 280px; height: 200px; }
+            .choices-container { flex-direction: column; gap: 25px; }
+            .final-comparison { flex-direction: column; gap: 25px; }
+            .scene-text-container { flex-direction: column; text-align: center; }
+            .audio-controls { 
+                position: static; 
+                justify-content: center; 
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="story-container">
+        <div class="header">
+            <div class="audio-controls">
+                <button class="audio-button" id="musicToggle">🎵 Musica</button>
+                <button class="audio-button" id="soundToggle">🔊 Suoni</button>
+            </div>
+            <h1>Le Avventure di Marco - Attenti alla Frana!</h1>
+            <p>...passeggiando in collina</p>
+        </div>
+
+        <div class="story-flow">
+            <!-- Vignetta 1: Capitolo 1 -->
+            <div class="vignette visible" id="vignette1">
+                <div class="chapter-box">
+                    <h2 class="chapter-title">CAPITOLO 1: Passeggiando in collina</h2>
+                    
+                    <div class="scene-text-container">
+                        <div class="scene">
+                            <div class="ground-shake">
+                                <div class="hill"></div>
+                                <div class="unstable-slope">
+                                    <div class="crack crack1"></div>
+                                    <div class="crack crack2"></div>
+                                    <div class="crack crack3"></div>
+                                </div>
+                                
+                                <div class="tree tree1">
+                                    <div class="tree-trunk"></div>
+                                    <div class="tree-leaves"></div>
+                                </div>
+                                <div class="tree tree2">
+                                    <div class="tree-trunk"></div>
+                                    <div class="tree-leaves"></div>
+                                </div>
+                                <div class="tree tree3">
+                                    <div class="tree-trunk"></div>
+                                    <div class="tree-leaves"></div>
+                                </div>
+                                
+                                <div class="children-hill">
+                                    <div class="child-hill marco-hill">
+                                        <div class="child-head">
+                                            <div class="child-face">😊</div>
+                                        </div>
+                                        <div class="child-body"></div>
+                                    </div>
+                                    <div class="child-hill friend1-hill">
+                                        <div class="child-head">
+                                            <div class="child-face">😄</div>
+                                        </div>
+                                        <div class="child-body"></div>
+                                    </div>
+                                    <div class="child-hill friend2-hill">
+                                        <div class="child-head">
+                                            <div class="child-face">😁</div>
+                                        </div>
+                                        <div class="child-body"></div>
+                                    </div>
+                                    <div class="child-hill friend3-hill">
+                                        <div class="child-head">
+                                            <div class="child-face">🙂</div>
+                                        </div>
+                                        <div class="child-body"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="landslide-debris">
+                                    <div class="debris debris1"></div>
+                                    <div class="debris debris2"></div>
+                                    <div class="debris debris3"></div>
+                                    <div class="debris debris4"></div>
+                                    <div class="debris debris5"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="story-text">
+                            <strong>È una bellissima giornata al mare, e Marco sta facendo un'escursione in collina con gli amici,</strong> ma qualcosa non va: all'improvviso la terra trema e una frana si sta staccando dal pendio proprio vicino a loro! <strong>Marco deve decidere cosa fare per mettersi al sicuro. Lo aiuteresti?</strong>
+                        </div>
+                    </div>
+                    
+                    <button class="continue-button" onclick="showVignette(2)">
+                        Aiuta Marco! →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vignetta 2: Capitolo 2 -->
+            <div class="vignette" id="vignette2">
+                <div class="chapter-box">
+                    <h2 class="chapter-title">CAPITOLO 2: Marco deve scegliere!</h2>
+                    
+                    <div class="choice-instruction">
+                        <strong>Aiuta Marco a fare la scelta giusta!</strong> Il nostro amico è un po' spaventato, ma vuole comportarsi correttamente per mettere al sicuro sé stesso ed i suoi amici. <strong>Clicca su una delle due scelte e vedi cosa succede. Quale sarà la decisione da prendere?</strong>
+                    </div>
+                    
+                    <div class="choices-container">
+                        <div class="choice tree-choice" onclick="showChoice('tree')">
+                            <div class="choice-icon">🌳</div>
+                            <div class="choice-text">Marco e i suoi<br>amici si<br>nascondono<br>dietro un albero</div>
+                        </div>
+                        
+                        <div class="vs-text">OPPURE</div>
+                        
+                        <div class="choice climb-choice" onclick="showChoice('climb')">
+                            <div class="choice-icon">⬆️</div>
+                            <div class="choice-text">Marco e i suoi<br>amici si spostano<br>lateralmente e<br>salgono verso<br>l'alto</div>
+                        </div>
+                    </div>
+
+                    <div class="result-section" id="resultTree">
+                        <div class="result-container">
+                            <div class="result-scene">
+                                <div class="hill"></div>
+                                <div class="active-landslide">
+                                    <div class="crack crack1"></div>
+                                    <div class="crack crack2"></div>
+                                    <div class="crack crack3"></div>
+                                </div>
+                                
+                                <div class="tree tree1">
+                                    <div class="tree-trunk"></div>
+                                    <div class="tree-leaves"></div>
+                                </div>
+                                
+                                <div class="marco-behind-tree">
+                                    <div class="child-hill marco-hill">
+                                        <div class="child-head">
+                                            <div class="child-face">😰</div>
+                                        </div>
+                                        <div class="child-body"></div>
+                                    </div>
+                                    <div class="child-hill friend1-hill">
+                                        <div class="child-head">
+                                            <div class="child-face">😱</div>
+                                        </div>
+                                        <div class="child-body"></div>
+                                    </div>
+                                    <div class="child-hill friend2-hill">
+                                        <div class="child-head">
+                                            <div class="child-face">😨</div>
+                                        </div>
+                                        <div class="child-body"></div>
+                                    </div>
+                                    <div class="child-hill friend3-hill">
+                                        <div class="child-head">
+                                            <div class="child-face">😰</div>
+                                        </div>
+                                        <div class="child-body"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="heavy-debris">
+                                    <div class="debris debris1"></div>
+                                    <div class="debris debris2"></div>
+                                    <div class="debris debris3"></div>
+                                    <div class="debris debris4"></div>
+                                    <div class="debris debris5"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="result-text danger">
+                                <strong>🚨 Oh no!</strong> Marco e i suoi amici sentono che il terreno frana sotto i loro piedi... <strong>Aiuto!</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-section" id="resultClimb">
+                        <div class="result-container">
+                            <div class="result-scene">
+                                <div class="hill"></div>
+                                <div class="active-landslide">
+                                    <div class="crack crack1"></div>
+                                    <div class="crack crack2"></div>
+                                    <div class="crack crack3"></div>
+                                </div>
+                                
+                                <div class="tree tree2">
+                                    <div class="tree-trunk"></div>
+                                    <div class="tree-leaves"></div>
+                                </div>
+                                <div class="tree tree3">
+                                    <div class="tree-trunk"></div>
+                                    <div class="tree-leaves"></div>
+                                </div>
+                                
+                                <div class="marco-climbing-safe climbing-children">
+                                    <div class="child-hill marco-hill">
+                                        <div class="child-head">
+                                            <div class="child-face">😊</div>
+                                        </div>
+                                        <div class="child-body"></div>
+                                    </div>
+                                    <div class="child-hill friend1-hill">
+                                        <div class="child-head">
+                                            <div class="child-face">😄</div>
+                                        </div>
+                                        <div class="child-body"></div>
+                                    </div>
+                                    <div class="child-hill friend2-hill">
+                                        <div class="child-head">
+                                            <div class="child-face">😁</div>
+                                        </div>
+                                        <div class="child-body"></div>
+                                    </div>
+                                    <div class="child-hill friend3-hill">
+                                        <div class="child-head">
+                                            <div class="child-face">🙂</div>
+                                        </div>
+                                        <div class="child-body"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="landslide-debris">
+                                    <div class="debris debris1"></div>
+                                    <div class="debris debris2"></div>
+                                    <div class="debris debris3"></div>
+                                    <div class="debris debris4"></div>
+                                    <div class="debris debris5"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="result-text safe">
+                                <strong>✅ Meno male!</strong> Marco e i suoi amici si sono allontanati appena in tempo, e vedendo muoversi la frana tirano un grosso sospiro di sollievo!
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="continue-button" id="continueToLearning" onclick="showVignette(3)" style="display: none;">
+                        Continua la storia! →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vignetta 3: Slide intermedia -->
+            <div class="vignette" id="vignette3">
+                <div class="learning-section">
+                    <h2 class="chapter-title" style="color: white;">Cosa ha imparato Marco?</h2>
+                    <div class="learning-icons">🤔💡</div>
+                    <div class="story-text" style="color: white; background: rgba(255,255,255,0.2); padding: 25px; border-radius: 15px; font-size: 1.4em;">
+                        Marco ha vissuto un'avventura importante e ora sa qualcosa di molto utile per la sua sicurezza.
+                    </div>
+                    <button class="continue-button" onclick="showVignette(4)">
+                        Clicca per scoprirlo! 🎯
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vignetta 4: Slide finale -->
+            <div class="vignette" id="vignette4">
+                <div class="chapter-box">
+                    <h2 class="chapter-title">CAPITOLO 3: Fare la scelta giusta!</h2>
+                    
+                    <div class="final-comparison">
+                        <div class="final-option wrong">
+                            <div class="final-icon wrong">✕</div>
+                            <div style="font-weight: bold; color: #E74C3C;">Nascondersi<br>dietro un albero</div>
+                        </div>
+                        
+                        <div class="vs-final">VS</div>
+                        
+                        <div class="final-option right">
+                            <div class="final-icon right">👍</div>
+                            <div style="font-weight: bold; color: #27AE60;">Spostarsi<br>lateralmente e<br>salire verso<br>l'alto</div>
+                        </div>
+                    </div>
+                    
+                    <div class="final-text">
+                        <strong>Marco ha imparato una lezione importantissima!</strong> Ricorda, se si vede una frana staccarsi da un pendio non si scende e non ci si nasconde. <strong>Il comportamento corretto è allontanarsi dalla frana lateralmente e salire verso l'alto.</strong>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 35px; font-size: 1.5em; color: #27AE60; font-weight: bold;">
+                        🎉 Fine del Quinto Episodio 🎉
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variabili globali per l'audio
+        let audioContext;
+        let backgroundMusic = null;
+        let melodySynth = null;
+        let choicesMade = new Set();
+        let musicEnabled = true;
+        let soundEnabled = true;
+
+        // Inizializzazione dell'audio
+        async function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                await Tone.start();
+                Tone.context = audioContext;
+                
+                // IMPORTANTISSIMO: Imposta il volume master
+                Tone.Destination.volume.value = 0;
+                console.log("🔊 Volume master impostato a:", Tone.Destination.volume.value);
+                
+                // CRUCIALE: Avvia il Transport!
+                Tone.Transport.start();
+                console.log("🚀 Transport AVVIATO:", Tone.Transport.state);
+                
+                await createBackgroundMusic();
+                
+                console.log("🎵 Audio context inizializzato:", audioContext.state);
+            }
+        }
+
+        // Creazione della musica di sottofondo
+        async function createBackgroundMusic() {
+            // Creiamo il synth GLOBALE per poterlo riutilizzare
+            melodySynth = new Tone.Synth({
+                oscillator: { type: "sine" },
+                envelope: { attack: 0.1, decay: 0.3, sustain: 0.5, release: 0.8 }
+            }).toDestination();
+            melodySynth.volume.value = -20; // Volume ancora più basso
+            
+            const melody = ["C4", "E4", "G4", "C5", "G4", "E4", "F4", "D4"];
+            
+            // Usiamo Pattern invece di Loop - è più affidabile
+            backgroundMusic = new Tone.Pattern((time, note) => {
+                melodySynth.triggerAttackRelease(note, "8n", time); // Note più brevi per ritmo più veloce
+                console.log(`🎵 Pattern suona: ${note} al tempo ${time.toFixed(2)}`);
+            }, melody, "up");
+            
+            // Impostiamo l'interval del pattern - più veloce
+            backgroundMusic.interval = "4n"; // Ritmo più sostenuto
+            
+            console.log("🎼 Pattern musicale creato - ritmo accelerato, volume ridotto");
+            
+            // Test immediato del synth
+            setTimeout(() => {
+                melodySynth.triggerAttackRelease("C5", "2n");
+                console.log("🔊 Test suono synth C5 eseguito!");
+                
+                // Avvia il pattern subito dopo il test
+                setTimeout(() => {
+                    console.log("🎵 Avvio del Pattern con Transport già running...");
+                    backgroundMusic.start(0);
+                    console.log("🎵 Pattern avviato, stato:", backgroundMusic.state);
+                }, 500);
+            }, 1000);
+        }
+
+        // Suono per scelta corretta - Tromba allegra vittoriosa
+        function playCorrectSound() {
+            if (!soundEnabled) return;
+            
+            // Tromba allegra con riverbero
+            const synth = new Tone.Synth({
+                oscillator: { type: "sawtooth" },
+                envelope: { attack: 0.01, decay: 0.2, sustain: 0.3, release: 0.5 }
+            }).toDestination();
+            synth.volume.value = -5;
+            
+            // Fanfara di vittoria
+            const fanfare = [
+                { note: "C5", time: 0 },
+                { note: "E5", time: 0.15 },
+                { note: "G5", time: 0.3 },
+                { note: "C6", time: 0.45 },
+                { note: "G5", time: 0.6 },
+                { note: "C6", time: 0.8 }
+            ];
+            
+            fanfare.forEach(({ note, time }) => {
+                synth.triggerAttackRelease(note, "8n", `+${time}`);
+            });
+        }
+
+        // Suono per scelta sbagliata - Buzzer d'allarme incisivo
+        function playIncorrectSound() {
+            if (!soundEnabled) return;
+            
+            // Buzzer/allarme simile al video
+            const synth = new Tone.Synth({
+                oscillator: { type: "square" },
+                envelope: { attack: 0.01, decay: 0.1, sustain: 0.8, release: 0.1 }
+            }).toDestination();
+            synth.volume.value = -3;
+            
+            // Sequenza di buzzer alternati (simile al "wrong answer" dei quiz show)
+            const buzzerPattern = [
+                { note: "Bb2", time: 0, duration: "8n" },
+                { note: "F2", time: 0.12, duration: "8n" },
+                { note: "Bb2", time: 0.24, duration: "8n" },
+                { note: "F2", time: 0.36, duration: "8n" },
+                { note: "Bb2", time: 0.48, duration: "4n" }
+            ];
+            
+            buzzerPattern.forEach(({ note, time, duration }) => {
+                synth.triggerAttackRelease(note, duration, `+${time}`);
+            });
+        }
+
+        // Toggle della musica
+        async function toggleMusic() {
+            if (!audioContext) {
+                await initAudio();
+            }
+            
+            musicEnabled = !musicEnabled;
+            const button = document.getElementById('musicToggle');
+            
+            if (musicEnabled) {
+                button.classList.add('active');
+                
+                if (backgroundMusic) {
+                    if (backgroundMusic.state === 'stopped') {
+                        backgroundMusic.start(0);
+                        console.log("🎼 Pattern riattivato manualmente");
+                    }
+                }
+            } else {
+                button.classList.remove('active');
+                if (backgroundMusic && backgroundMusic.state === 'started') {
+                    backgroundMusic.stop();
+                    console.log("🔇 Pattern fermato");
+                }
+            }
+        }
+
+        // Toggle dei suoni
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const button = document.getElementById('soundToggle');
+            
+            if (soundEnabled) {
+                button.classList.add('active');
+            } else {
+                button.classList.remove('active');
+            }
+        }
+
+        // Inizializzazione dei controlli audio (SENZA suoni di click)
+        function setupAudioControls() {
+            const musicButton = document.getElementById('musicToggle');
+            const soundButton = document.getElementById('soundToggle');
+            
+            musicButton.classList.add('active');
+            soundButton.classList.add('active');
+            
+            musicButton.addEventListener('click', async () => {
+                await initAudio();
+                toggleMusic();
+                // Rimosso playClickSound() per evitare sovrapposizioni
+            });
+            
+            soundButton.addEventListener('click', async () => {
+                await initAudio();
+                toggleSound();
+                // Rimosso playClickSound() per evitare sovrapposizioni
+            });
+        }
+
+        // Mostra vignetta (SENZA suoni di transizione)
+        async function showVignette(number) {
+            await initAudio();
+            // Rimosso playTransitionSound() per evitare sovrapposizioni
+            
+            const allVignettes = document.querySelectorAll('.vignette');
+            allVignettes.forEach(v => {
+                v.classList.remove('visible');
+                v.style.display = 'none';
+            });
+            
+            const targetVignette = document.getElementById('vignette' + number);
+            if (targetVignette) {
+                targetVignette.style.display = 'block';
+                setTimeout(() => {
+                    targetVignette.classList.add('visible');
+                }, 100);
+                
+                targetVignette.scrollIntoView({ behavior: 'smooth' });
+                
+                // Se è l'ultima slide (vignette4), inizia il fade out dopo 3 secondi
+                if (number === 4) {
+                    setTimeout(() => {
+                        fadeOutAndStop();
+                    }, 3000);
+                }
+            }
+        }
+
+        // Funzione per fare il fade out e fermare la musica
+        function fadeOutAndStop() {
+            if (melodySynth && backgroundMusic) {
+                console.log("🎵 Iniziando fade out della melodia...");
+                
+                // Fade out graduale in 4 secondi
+                melodySynth.volume.rampTo(-40, 4);
+                
+                // Ferma completamente dopo 5 secondi
+                setTimeout(() => {
+                    if (backgroundMusic && backgroundMusic.state === 'started') {
+                        backgroundMusic.stop();
+                        console.log("🔇 Melodia fermata - Fine episodio");
+                    }
+                }, 5000);
+            }
+        }
+
+        // Mostra scelta
+        async function showChoice(choice) {
+            await initAudio();
+            
+            const resultTree = document.getElementById('resultTree');
+            const resultClimb = document.getElementById('resultClimb');
+            
+            resultTree.style.display = 'none';
+            resultClimb.style.display = 'none';
+            
+            if (choice === 'tree') {
+                resultTree.style.display = 'block';
+                setTimeout(() => {
+                    playIncorrectSound();
+                    console.log("🚨 Riprodotto suono scelta SBAGLIATA (buzzer)");
+                }, 300);
+            } else if (choice === 'climb') {
+                resultClimb.style.display = 'block';
+                setTimeout(() => {
+                    playCorrectSound();
+                    console.log("🎺 Riprodotta fanfara scelta CORRETTA");
+                }, 300);
+            }
+            
+            choicesMade.add(choice);
+            
+            if (choicesMade.size >= 2) {
+                document.getElementById('continueToLearning').style.display = 'block';
+            }
+        }
+
+        // Avvio automatico della musica al caricamento
+        window.onload = async function() {
+            setupAudioControls();
+            
+            // Avvia l'audio dopo il primo click dell'utente
+            document.addEventListener('click', async function startAudio() {
+                try {
+                    console.log("👆 Click rilevato, inizializzazione audio...");
+                    
+                    await initAudio();
+                    
+                    // Piccola pausa per assicurarsi che tutto sia pronto
+                    setTimeout(async () => {
+                        // Il pattern si avvia automaticamente dalla sua creazione
+                        console.log("🎵 Pattern dovrebbe partire automaticamente...");
+                        
+                    }, 200);
+                    
+                } catch (error) {
+                    console.error("❌ Errore nell'inizializzazione audio:", error);
+                }
+                
+                document.removeEventListener('click', startAudio);
+            }, { once: true });
+        };
+    </script>
+</body>
+</html>
